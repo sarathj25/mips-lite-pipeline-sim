@@ -1,0 +1,53 @@
+Program: programs/dot_product.mem
+
+Instruction counts
+  total            57
+  arithmetic       32
+  logical          0
+  memory           17
+  control          8
+
+Final state
+  PC               76
+  registers        R1=544, R2=576, R4=7, R5=2, R6=8, R7=1, R8=14, R9=8, R10=44
+  memory changed   [576]=44
+
+Timing                        no forwarding  forwarding
+  total cycles                           89          69
+  stall cycles                           20           0
+  RAW hazards                            16          16
+  taken branches                          4           4
+  branch penalty cycles                   8           8
+  CPI                                  1.56        1.21
+
+Speedup from forwarding: 1.29x
+
+Pipeline, first instructions, without forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19
+ADDI R1, R0, 512      IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R2, R0, 544       . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R3, R0, 4         .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R10, R0, 0        .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .
+LDW R5, 0(R2)          .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .
+LDW R6, 4(R1)          .  .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .
+LDW R7, 4(R2)          .  .  .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .
+MUL R8, R4, R5         .  .  .  .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .
+MUL R9, R6, R7         .  .  .  .  .  .  .  .  . IF -- ID EX ME WB  .  .  .  .
+ADD R10, R10, R8       .  .  .  .  .  .  .  .  .  . IF -- ID EX ME WB  .  .  .
+ADD R10, R10, R9       .  .  .  .  .  .  .  .  .  .  . IF -- -- -- ID EX ME WB
+
+Pipeline, first instructions, with forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+ADDI R1, R0, 512      IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .
+ADDI R2, R0, 544       . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .
+ADDI R3, R0, 4         .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .
+ADDI R10, R0, 0        .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .
+LDW R5, 0(R2)          .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .
+LDW R6, 4(R1)          .  .  .  .  .  . IF ID EX ME WB  .  .  .  .  .
+LDW R7, 4(R2)          .  .  .  .  .  .  . IF ID EX ME WB  .  .  .  .
+MUL R8, R4, R5         .  .  .  .  .  .  .  . IF ID EX ME WB  .  .  .
+MUL R9, R6, R7         .  .  .  .  .  .  .  .  . IF ID EX ME WB  .  .
+ADD R10, R10, R8       .  .  .  .  .  .  .  .  .  . IF ID EX ME WB  .
+ADD R10, R10, R9       .  .  .  .  .  .  .  .  .  .  . IF ID EX ME WB

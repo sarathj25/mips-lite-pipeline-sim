@@ -1,0 +1,53 @@
+Program: programs/logic_and_jr.mem
+
+Instruction counts
+  total            15
+  arithmetic       5
+  logical          6
+  memory           2
+  control          2
+
+Final state
+  PC               76
+  registers        R1=3855, R2=4095, R3=3840, R4=4095, R5=3855, R6=4095, R7=240, R8=-100, R9=-300, R10=-4155, R11=64
+  memory changed   [128]=-4155, [132]=-300
+
+Timing                        no forwarding  forwarding
+  total cycles                           36          21
+  stall cycles                           15           0
+  RAW hazards                             9           9
+  taken branches                          1           1
+  branch penalty cycles                   2           2
+  CPI                                  2.40        1.40
+
+Speedup from forwarding: 1.71x
+
+Pipeline, first instructions, without forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+ADDI R1, R0, 3855     IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ORI R2, R1, 240        . IF -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ANDI R3, R2, 3840      .  . IF -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+XORI R4, R3, 255       .  .  . IF -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+OR R5, R1, R3          .  .  .  . IF -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+AND R6, R2, R4         .  .  .  .  . IF -- -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+XOR R7, R5, R6         .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .
+SUBI R8, R0, 100       .  .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .
+MULI R9, R8, 3         .  .  .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .
+SUB R10, R9, R1        .  .  .  .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- -- -- -- -- ID EX ME WB  .  .  .  .
+ADDI R11, R0, 64       .  .  .  .  .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- -- -- -- -- ID EX ME WB  .  .  .
+JR R11                 .  .  .  .  .  .  .  .  .  .  . IF -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- ID EX ME WB
+
+Pipeline, first instructions, with forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+ADDI R1, R0, 3855     IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .
+ORI R2, R1, 240        . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .
+ANDI R3, R2, 3840      .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .
+XORI R4, R3, 255       .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .
+OR R5, R1, R3          .  .  .  . IF ID EX ME WB  .  .  .  .  .  .  .
+AND R6, R2, R4         .  .  .  .  . IF ID EX ME WB  .  .  .  .  .  .
+XOR R7, R5, R6         .  .  .  .  .  . IF ID EX ME WB  .  .  .  .  .
+SUBI R8, R0, 100       .  .  .  .  .  .  . IF ID EX ME WB  .  .  .  .
+MULI R9, R8, 3         .  .  .  .  .  .  .  . IF ID EX ME WB  .  .  .
+SUB R10, R9, R1        .  .  .  .  .  .  .  .  . IF ID EX ME WB  .  .
+ADDI R11, R0, 64       .  .  .  .  .  .  .  .  .  . IF ID EX ME WB  .
+JR R11                 .  .  .  .  .  .  .  .  .  .  . IF ID EX ME WB

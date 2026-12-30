@@ -1,0 +1,53 @@
+Program: programs/sum_array.mem
+
+Instruction counts
+  total            100
+  arithmetic       51
+  logical          0
+  memory           17
+  control          32
+
+Final state
+  PC               44
+  registers        R1=320, R3=91, R4=3
+  memory changed   [320]=91
+
+Timing                        no forwarding  forwarding
+  total cycles                          200         152
+  stall cycles                           64          16
+  RAW hazards                            32          32
+  taken branches                         16          16
+  branch penalty cycles                  32          32
+  CPI                                  2.00        1.52
+
+Speedup from forwarding: 1.32x
+
+Pipeline, first instructions, without forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+ADDI R1, R0, 256      IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R2, R0, 16        . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R3, R0, 0         .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADD R3, R3, R4         .  .  .  . IF -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R1, R1, 4         .  .  .  .  . IF -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .
+SUBI R2, R2, 1         .  .  .  .  .  . IF -- -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .
+BZ R2, 2               .  .  .  .  .  .  . IF -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .  .
+BEQ R0, R0, -5         .  .  .  .  .  .  .  . IF -- -- -- -- ID EX ME WB  .  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  .  .  .  .  .  .  .  .  .  .  .  .  . IF ID EX ME WB  .  .  .  .
+ADD R3, R3, R4         .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . IF -- -- ID EX ME WB  .
+ADDI R1, R1, 4         .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . IF -- -- ID EX ME WB
+
+Pipeline, first instructions, with forwarding (-- = stall)
+                       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20
+ADDI R1, R0, 256      IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R2, R0, 16        . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+ADDI R3, R0, 0         .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  . IF ID EX ME WB  .  .  .  .  .  .  .  .  .  .  .  .
+ADD R3, R3, R4         .  .  .  . IF -- ID EX ME WB  .  .  .  .  .  .  .  .  .  .
+ADDI R1, R1, 4         .  .  .  .  . IF -- ID EX ME WB  .  .  .  .  .  .  .  .  .
+SUBI R2, R2, 1         .  .  .  .  .  . IF -- ID EX ME WB  .  .  .  .  .  .  .  .
+BZ R2, 2               .  .  .  .  .  .  . IF -- ID EX ME WB  .  .  .  .  .  .  .
+BEQ R0, R0, -5         .  .  .  .  .  .  .  . IF -- ID EX ME WB  .  .  .  .  .  .
+LDW R4, 0(R1)          .  .  .  .  .  .  .  .  .  .  .  . IF ID EX ME WB  .  .  .
+ADD R3, R3, R4         .  .  .  .  .  .  .  .  .  .  .  .  . IF -- ID EX ME WB  .
+ADDI R1, R1, 4         .  .  .  .  .  .  .  .  .  .  .  .  .  . IF -- ID EX ME WB
